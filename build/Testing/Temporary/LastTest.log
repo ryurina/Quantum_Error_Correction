@@ -1,0 +1,19 @@
+Start testing: Dec 25 09:16 UTC
+----------------------------------------------------------
+1/1 Testing: qec_tests
+1/1 Test: qec_tests
+Command: "/mnt/data/qec_cpp20_v1_1/qec_cpp20/build/qec_tests"
+Directory: /mnt/data/qec_cpp20_v1_1/qec_cpp20/build
+"qec_tests" start time: Dec 25 09:16 UTC
+Output:
+----------------------------------------------------------
+Tous les tests QEC sont passes.
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"qec_tests" end time: Dec 25 09:16 UTC
+"qec_tests" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 25 09:16 UTC

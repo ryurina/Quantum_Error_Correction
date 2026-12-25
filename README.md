@@ -1,24 +1,37 @@
-# QEC C++20 — bibliothèque pédagogique
+# QEC C++20 — version 1.1.0
 
-Bibliothèque header-only, C++20 standard, sans dépendance externe.
+Bibliothèque pédagogique header-only, C++20 standard et sans dépendance externe.
 
-## Modules inclus
-- `Pauli`, `Phase`, `PauliString` : opérateurs, phases, composition, poids, commutation.
-- `QuantumState` : état quantique en amplitudes complexes, norme, normalisation et application d'une erreur de Pauli.
-- `BinaryMatrix` : matrices binaires, rang, transposée, produit modulo 2 et produit symplectique.
-- `StabilizerCode` : validation des générateurs, paramètres `[n,k]`, dimension, rendement, matrice `H=(Hz|Hx)`, syndrome et appartenance au stabilisateur.
-- `LookupDecoder` : décodage par table de candidats ordonnés et calcul de l'erreur résiduelle.
+## Modules
+- `Pauli`, `Phase`, `PauliString`, `PauliGroup` : opérateurs, phases, produits, poids et commutation.
+- `QuantumState` : vecteur d'amplitudes complexes, norme, normalisation et action de Pauli.
+- `BinaryMatrix` : calculs sur GF(2), rang, transposée et produit matrice-vecteur.
+- `pauli_to_binary` / `pauli_from_binary` : conversion Pauli-binaire.
+- `StabilizerCode` : validation des générateurs, matrice `H=(Hz|Hx)`, syndrome et stabilisateur.
+- `LookupDecoder` : décodage par table de candidats.
+- `PauliChannel` : canal de Pauli indépendant par qubit.
+- `MonteCarloSimulator` : estimation empirique du taux d'échec logique.
 
-## Convention du cours
-Le cours définit `Y=[[0,i],[-i,0]]`, d'où `XZ=+iY`, `XY=-iZ`, `YZ=-iX`. Cette convention est appliquée partout.
+## Convention de Pauli du cours
+Le cours définit `Y=[[0,i],[-i,0]]`, donc `XZ=+iY`, `XY=-iZ`, `YZ=-iX` et `ZY=+iX`.
 
-## Compilation
+## Compilation et tests
 ```bash
 cmake -S . -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
 ./build/qec_example
+./build/qec_noise_simulation
 ```
 
+## Statistiques Monte-Carlo
+- `corrected` : erreur résiduelle dans le stabilisateur.
+- `failed` : une erreur logique résiduelle subsiste après correction.
+- `undecoded` : aucun candidat ne correspond au syndrome.
+- `logical_failure_rate` : `failed / trials`.
+- `decode_coverage` : fraction des essais pour lesquels un candidat a été proposé.
+
+Les cas non décodés restent distincts et ne sont pas comptés comme des corrections réussies.
+
 ## Limites
-Le décodeur est une table de candidats dont l'ordre représente la priorité probabiliste ; il ne construit pas lui-même un modèle de bruit. Le test d'appartenance au stabilisateur explore les combinaisons de générateurs et convient aux petits exemples. Les états sont stockés explicitement, avec une mémoire en O(2^n). Le calcul de distance est exhaustif et donc réservé aux petits n. Le décodeur ne réalise pas un maximum de vraisemblance probabiliste automatique : il utilise l'ordre des candidats donné par le programmeur. La définition de distance du polycopié (min du poids de E hors S) est reproduite littéralement ; elle ne doit pas être confondue avec la distance quantique usuelle min sur N(S)\S.
+Le décodeur est un décodeur par table, pas un maximum de vraisemblance automatique. Le canal suppose des erreurs indépendantes. La simulation d'état utilise une mémoire en `O(2^n)`. Les recherches exhaustives conviennent aux petits codes. Le calcul de distance quantique usuelle fondé sur `N(S)\\S` reste à implémenter.

@@ -1,4 +1,6 @@
 #include <qec/qec.hpp>
+#include <qec/noise.hpp>
+#include <random>
 #include <cassert>
 #include <cmath>
 #include <iostream>
@@ -22,5 +24,22 @@ int main(){using namespace qec;
     auto yzero=zero.apply(PauliString{"Y"});assert(std::abs(yzero.amplitudes()[1]-std::complex<double>{0,-1})<1e-10);
     LookupDecoder d{code};d.add_candidate(PauliString{"III"});d.add_candidate(PauliString{"IXI"});
     auto residual=d.correct(PauliString{"IXI"});assert(residual&&residual->symbols()=="III");
+    PauliChannel channel{0.05,0.0,0.0};
+    std::mt19937_64 rng_a{1234},rng_b{1234};
+    assert(channel.sample(5,rng_a).symbols()==channel.sample(5,rng_b).symbols());
+    LookupDecoder d2{code};
+    d2.add_candidate(PauliString{"III"});
+    d2.add_candidate(PauliString{"XII"});
+    d2.add_candidate(PauliString{"IXI"});
+    d2.add_candidate(PauliString{"IIX"});
+    MonteCarloSimulator sim{code,d2,channel};
+    const auto stats=sim.run(2000,99);
+    assert(stats.trials==2000);
+    assert(stats.corrected+stats.failed+stats.undecoded==stats.trials);
+    assert(stats.undecoded==0);
+    bool bad_channel=false;
+    try { PauliChannel{0.7,0.2,0.2}.validate(); }
+    catch(const std::invalid_argument&) { bad_channel=true; }
+    assert(bad_channel);
     std::cout<<"Tous les tests QEC sont passes.\n";
 }
